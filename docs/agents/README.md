@@ -1,25 +1,58 @@
 # Termbox Skill
 
-The Termbox skill teaches AI coding agents, such as Claude Code, Cursor or Codex, to run and use Termbox. It has step-by-step instructions for each task, including a ready-to-use development license, so you can ask your agent for what you need in plain language.
+The Termbox skill teaches AI agents, such as Claude Code, Codex, Cursor or ChatGPT, to run and use Termbox. It has step-by-step instructions for each task, including a ready-to-use development license, so you can ask your agent for what you need in plain language.
 
 The skill is part of [Health Samurai Skills](https://github.com/HealthSamurai/samurai-skills).
 
 ## Install
 
-With the `skills` CLI, which supports most coding agents:
+{% tabs %}
+{% tab title="Claude Code" %}
+Install the skill from the plugin marketplace:
+
+```bash
+claude plugin marketplace add HealthSamurai/samurai-skills
+claude plugin install termbox@samurai-skills
+```
+{% endtab %}
+{% tab title="Codex" %}
+Install the skill from the plugin marketplace:
+
+```bash
+codex plugin marketplace add HealthSamurai/samurai-skills
+codex plugin add termbox@samurai-skills
+```
+{% endtab %}
+{% tab title="ChatGPT" %}
+ChatGPT can't run Termbox on your computer, but it can look up codes with the Termbox [MCP Server](../mcp.md) and follow the skill's instructions in Work mode.
+
+To look up codes, add the MCP server as a plugin:
+
+1. Open **Plugins**, select **Add**, then **Add custom MCP server**.
+2. Set **Name** to `Termbox` and the server URL to `https://tx.health-samurai.io/mcp/sse`.
+3. Set **Authentication** to **No authentication**, accept the risk notice, and select **Create as a plugin**, then **Connect Termbox**.
+4. In a chat, type `@Termbox` before your question.
+
+To add the skill, package it as a zip file:
+
+```bash
+git clone --depth 1 https://github.com/HealthSamurai/samurai-skills
+cd samurai-skills/plugins/termbox/skills
+zip -r termbox.zip termbox
+```
+
+Then open **Plugins**, go to the **Skills** tab, select **Add**, then **Upload from your computer**, and choose `termbox.zip`. ChatGPT uses the skill in **Work** mode. It isn't available in **Chat** mode.
+{% endtab %}
+{% tab title="Other agents" %}
+Use the `skills` CLI, which supports most coding agents, including Cursor:
 
 ```bash
 npx skills add HealthSamurai/samurai-skills --skill termbox
 ```
 
 Add `-g` to install it for all your projects instead of the current one.
-
-In Claude Code, you can install it from the plugin marketplace instead:
-
-```bash
-claude plugin marketplace add HealthSamurai/samurai-skills
-claude plugin install termbox@samurai-skills
-```
+{% endtab %}
+{% endtabs %}
 
 Start a new agent session after installing, so the agent picks up the skill.
 
