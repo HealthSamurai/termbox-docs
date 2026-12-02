@@ -1,5 +1,10 @@
 # Release Notes
 
+## 1.0.3
+
+- **ValueSet/$expand**: request validation improvements and rules engine fixes.
+- **ConceptMap/$translate**: a map is still used when its `sourceScope` ValueSet cannot be found.
+
 ## 1.0.2
 
 - **ConceptMap/$translate**: `group.unmapped` support (`fixed`, `use-source-code`, `other-map`).
