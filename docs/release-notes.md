@@ -1,3 +1,7 @@
+---
+description: 'Termbox release notes: what changed in each version, including ValueSet/$expand, ConceptMap/$translate, SNOMED CT ECL support, performance and conformance fixes.'
+---
+
 # Release Notes
 
 ## 1.0.3
