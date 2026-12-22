@@ -315,65 +315,201 @@ Content-Type: application/fhir+json
 
 ## More filter examples
 
-Each of these is a `filter` list. Put it in the `include` of a request like those in [Build value sets on the fly](#build-value-sets-on-the-fly), with `activeOnly`.
+Each request selects active concepts with a different filter.
 
 {% tabs %}
 {% tab title="Drug by NDC" %}
-The clinical drug with NDC `00113060478`, which is `310965`:
+The clinical drug with NDC `00113060478`:
 
-```json
-[{ "property": "NDC", "op": "=", "value": "00113060478" }]
+```http
+POST https://tx.health-samurai.io/fhir/ValueSet/$expand
+Content-Type: application/fhir+json
+
+{
+  "resourceType": "Parameters",
+  "parameter": [
+    {
+      "name": "valueSet",
+      "resource": {
+        "resourceType": "ValueSet",
+        "compose": {
+          "include": [{
+            "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+            "filter": [
+              { "property": "NDC", "op": "=", "value": "00113060478" }
+            ]
+          }]
+        }
+      }
+    },
+    { "name": "activeOnly", "valueBoolean": true }
+  ]
+}
 ```
+
+This returns one concept, `310965` (ibuprofen 200 MG Oral Tablet).
 {% endtab %}
 {% tab title="Branded versions" %}
-The branded drugs of `310965` (ibuprofen 200 MG Oral Tablet), such as Advil 200 MG Oral Tablet and Motrin IB 200 MG Oral Tablet:
+The branded drugs of `310965` (ibuprofen 200 MG Oral Tablet):
 
-```json
-[
-  { "property": "TTY", "op": "=", "value": "SBD" },
-  { "property": "tradename_of", "op": "=", "value": "CUI:310965" }
-]
+```http
+POST https://tx.health-samurai.io/fhir/ValueSet/$expand
+Content-Type: application/fhir+json
+
+{
+  "resourceType": "Parameters",
+  "parameter": [
+    {
+      "name": "valueSet",
+      "resource": {
+        "resourceType": "ValueSet",
+        "compose": {
+          "include": [{
+            "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+            "filter": [
+              { "property": "TTY", "op": "=", "value": "SBD" },
+              { "property": "tradename_of", "op": "=", "value": "CUI:310965" }
+            ]
+          }]
+        }
+      }
+    },
+    { "name": "activeOnly", "valueBoolean": true }
+  ]
+}
 ```
+
+This returns 8 branded drugs, such as `153008` (Advil 200 MG Oral Tablet) and `201126` (Motrin IB 200 MG Oral Tablet).
 {% endtab %}
 {% tab title="Same strength" %}
 The clinical drugs made of the component `316074` (ibuprofen 200 MG), alone or combined with other ingredients:
 
-```json
-[
-  { "property": "TTY", "op": "=", "value": "SCD" },
-  { "property": "consists_of", "op": "=", "value": "CUI:316074" }
-]
+```http
+POST https://tx.health-samurai.io/fhir/ValueSet/$expand
+Content-Type: application/fhir+json
+
+{
+  "resourceType": "Parameters",
+  "parameter": [
+    {
+      "name": "valueSet",
+      "resource": {
+        "resourceType": "ValueSet",
+        "compose": {
+          "include": [{
+            "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+            "filter": [
+              { "property": "TTY", "op": "=", "value": "SCD" },
+              { "property": "consists_of", "op": "=", "value": "CUI:316074" }
+            ]
+          }]
+        }
+      }
+    },
+    { "name": "activeOnly", "valueBoolean": true }
+  ]
+}
 ```
+
+This returns 16 clinical drugs, such as `310965` (ibuprofen 200 MG Oral Tablet) and `858770` (HYDROcodone bitartrate 2.5 MG / ibuprofen 200 MG Oral Tablet).
 {% endtab %}
-{% tab title="Dose form group" %}
+{% tab title="Dose form" %}
 The clinical drugs in the dose form `370674` (ibuprofen Oral Tablet). `isa` matches only the direct members:
 
-```json
-[
-  { "property": "TTY", "op": "=", "value": "SCD" },
-  { "property": "isa", "op": "=", "value": "CUI:370674" }
-]
+```http
+POST https://tx.health-samurai.io/fhir/ValueSet/$expand
+Content-Type: application/fhir+json
+
+{
+  "resourceType": "Parameters",
+  "parameter": [
+    {
+      "name": "valueSet",
+      "resource": {
+        "resourceType": "ValueSet",
+        "compose": {
+          "include": [{
+            "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+            "filter": [
+              { "property": "TTY", "op": "=", "value": "SCD" },
+              { "property": "isa", "op": "=", "value": "CUI:370674" }
+            ]
+          }]
+        }
+      }
+    },
+    { "name": "activeOnly", "valueBoolean": true }
+  ]
+}
 ```
+
+This returns 6 clinical drugs, from `198405` (ibuprofen 100 MG Oral Tablet) to `197807` (ibuprofen 800 MG Oral Tablet).
 {% endtab %}
 {% tab title="Prescribable" %}
-Clinical drugs in the Current Prescribable Content subset:
+Clinical drugs in the Current Prescribable Content subset, 10 at a time:
 
-```json
-[
-  { "property": "TTY", "op": "=", "value": "SCD" },
-  { "property": "PRESCRIBABLE", "op": "=", "value": "true" }
-]
+```http
+POST https://tx.health-samurai.io/fhir/ValueSet/$expand
+Content-Type: application/fhir+json
+
+{
+  "resourceType": "Parameters",
+  "parameter": [
+    {
+      "name": "valueSet",
+      "resource": {
+        "resourceType": "ValueSet",
+        "compose": {
+          "include": [{
+            "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+            "filter": [
+              { "property": "TTY", "op": "=", "value": "SCD" },
+              { "property": "PRESCRIBABLE", "op": "=", "value": "true" }
+            ]
+          }]
+        }
+      }
+    },
+    { "name": "activeOnly", "valueBoolean": true },
+    { "name": "count", "valueInteger": 10 }
+  ]
+}
 ```
+
+`expansion.total` gives the size of the subset: about 12,000 clinical drugs.
 {% endtab %}
 {% tab title="Semantic type and source" %}
-Concepts with the semantic type Clinical Drug (`T200`) that the Micromedex source (`MMSL`) also covers:
+Concepts with the semantic type Clinical Drug (`T200`) that the Micromedex source (`MMSL`) also covers, 10 at a time:
 
-```json
-[
-  { "property": "STY", "op": "=", "value": "T200" },
-  { "property": "SAB", "op": "=", "value": "MMSL" }
-]
+```http
+POST https://tx.health-samurai.io/fhir/ValueSet/$expand
+Content-Type: application/fhir+json
+
+{
+  "resourceType": "Parameters",
+  "parameter": [
+    {
+      "name": "valueSet",
+      "resource": {
+        "resourceType": "ValueSet",
+        "compose": {
+          "include": [{
+            "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+            "filter": [
+              { "property": "STY", "op": "=", "value": "T200" },
+              { "property": "SAB", "op": "=", "value": "MMSL" }
+            ]
+          }]
+        }
+      }
+    },
+    { "name": "activeOnly", "valueBoolean": true },
+    { "name": "count", "valueInteger": 10 }
+  ]
+}
 ```
+
+`expansion.total` gives about 18,000 concepts.
 {% endtab %}
 {% endtabs %}
 
