@@ -65,7 +65,7 @@ GET https://tx.health-samurai.io/fhir/CodeSystem/$lookup
 
 - **`TTY`** has three values: the concept is a clinical drug (`SCD`), and it also has a prescribable name (`PSN`) and a synonym (`SY`).
 - **Relationships point to other concepts**: `310965` consists of the component `316074` (ibuprofen 200 MG) and has the dose form `317541` (Oral Tablet). Their values carry a `CUI:` prefix. Write them the same way in filters: a value without the prefix matches nothing.
-- Leave out `property`, or use `property=*`, to get every property, and every name of the concept as a designation.
+- Use `property=*` to get every property, and every name of the concept as a designation.
 
 {% hint style="info" %}
 The display is the concept's prescribable name (`PSN`) when it has one. For branded drugs it puts the brand first, so `209459` shows *Tylenol Extra Strength 500 MG Oral Tablet* rather than *acetaminophen 500 MG Oral Tablet [Tylenol]*. `$validate-code` accepts any of the concept's names as the display.
