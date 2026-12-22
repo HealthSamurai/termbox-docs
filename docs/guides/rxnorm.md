@@ -22,7 +22,7 @@ sources:
 ```
 {% endcode %}
 
-The examples call [Termbox SaaS](../saas/README.md) at `https://tx.health-samurai.io/fhir`, which has RxNorm and US Core loaded, so you can run them without installing anything. To run them against your own Termbox, replace the base URL. The answers shown come from RxNorm `12072026`; other releases return different codes and totals.
+The examples are HTTP requests you can run as they are in a REST client, such as the VS Code REST Client or the JetBrains HTTP Client. They call [Termbox SaaS](../saas/README.md) at `https://tx.health-samurai.io/fhir`, which has RxNorm and US Core loaded, so you don't need to install anything. To run them against your own Termbox, replace the base URL. The answers shown come from RxNorm `12072026`; other releases return different codes and totals.
 
 ## How RxNorm is organized
 
@@ -36,13 +36,13 @@ Each name of a concept is an atom (RXAUI), from one source (SAB) with one term t
 
 Ask for the clinical drug `310965` with its term types, its component and its dose form:
 
-```bash
-curl -G "https://tx.health-samurai.io/fhir/CodeSystem/\$lookup" \
-  --data-urlencode "system=http://www.nlm.nih.gov/research/umls/rxnorm" \
-  --data-urlencode "code=310965" \
-  --data-urlencode "property=TTY" \
-  --data-urlencode "property=consists_of" \
-  --data-urlencode "property=has_dose_form"
+```http
+GET https://tx.health-samurai.io/fhir/CodeSystem/$lookup
+    ?system=http://www.nlm.nih.gov/research/umls/rxnorm
+    &code=310965
+    &property=TTY
+    &property=consists_of
+    &property=has_dose_form
 ```
 
 ```json
@@ -97,12 +97,12 @@ sources:
 
 Then expand the value set by its URL. `filter` searches its displays and designations, and `activeOnly` leaves out retired drugs, which otherwise appear in expansions:
 
-```bash
-curl -G "https://tx.health-samurai.io/fhir/ValueSet/\$expand" \
-  --data-urlencode "url=http://hl7.org/fhir/us/core/ValueSet/us-core-medication-codes" \
-  --data-urlencode "filter=ibuprofen 200" \
-  --data-urlencode "activeOnly=true" \
-  --data-urlencode "count=10"
+```http
+GET https://tx.health-samurai.io/fhir/ValueSet/$expand
+    ?url=http://hl7.org/fhir/us/core/ValueSet/us-core-medication-codes
+    &filter=ibuprofen%20200
+    &activeOnly=true
+    &count=10
 ```
 
 The answer lists the drugs whose names contain "ibuprofen" and "200", such as `310965` (ibuprofen 200 MG Oral Tablet) and `310964` (ibuprofen 200 MG Oral Capsule).
@@ -117,10 +117,11 @@ For example, to find the brand names of drugs that contain ibuprofen:
 {% step %}
 **Find the ingredient.** Search the ingredients (`TTY = IN`) for "ibuprofen":
 
-```bash
-curl -X POST "https://tx.health-samurai.io/fhir/ValueSet/\$expand" \
-  -H "Content-Type: application/fhir+json" \
-  -d '{
+```http
+POST https://tx.health-samurai.io/fhir/ValueSet/$expand
+Content-Type: application/fhir+json
+
+{
   "resourceType": "Parameters",
   "parameter": [
     {
@@ -138,7 +139,7 @@ curl -X POST "https://tx.health-samurai.io/fhir/ValueSet/\$expand" \
     { "name": "filter", "valueString": "ibuprofen" },
     { "name": "activeOnly", "valueBoolean": true }
   ]
-}'
+}
 ```
 
 ```json
@@ -158,10 +159,11 @@ The RXCUI of ibuprofen is `5640`. `activeOnly` leaves out retired concepts, whic
 {% step %}
 **Find its brand names.** Brand names (`TTY = BN`) are linked to their ingredient by `tradename_of`. Write the ingredient as `CUI:5640`, the form `$lookup` returns. Search them for "ad":
 
-```bash
-curl -X POST "https://tx.health-samurai.io/fhir/ValueSet/\$expand" \
-  -H "Content-Type: application/fhir+json" \
-  -d '{
+```http
+POST https://tx.health-samurai.io/fhir/ValueSet/$expand
+Content-Type: application/fhir+json
+
+{
   "resourceType": "Parameters",
   "parameter": [
     {
@@ -183,7 +185,7 @@ curl -X POST "https://tx.health-samurai.io/fhir/ValueSet/\$expand" \
     { "name": "activeOnly", "valueBoolean": true },
     { "name": "count", "valueInteger": 10 }
   ]
-}'
+}
 ```
 
 ```json
@@ -223,10 +225,11 @@ For example, RxNav's [related clinical drugs of Tylenol](https://rxnav.nlm.nih.g
 {% step %}
 **Get the branded drugs of Tylenol.**
 
-```bash
-curl -X POST "https://tx.health-samurai.io/fhir/ValueSet/\$expand" \
-  -H "Content-Type: application/fhir+json" \
-  -d '{
+```http
+POST https://tx.health-samurai.io/fhir/ValueSet/$expand
+Content-Type: application/fhir+json
+
+{
   "resourceType": "Parameters",
   "parameter": [
     {
@@ -246,7 +249,7 @@ curl -X POST "https://tx.health-samurai.io/fhir/ValueSet/\$expand" \
     },
     { "name": "activeOnly", "valueBoolean": true }
   ]
-}'
+}
 ```
 
 This returns 8 branded drugs, among them `209459` (Tylenol Extra Strength 500 MG Oral Tablet) and `828557` (Tylenol Junior 160 MG Chewable Tablet). Without `activeOnly`, it also returns 8 retired ones.
@@ -256,10 +259,11 @@ This returns 8 branded drugs, among them `209459` (Tylenol Extra Strength 500 MG
 {% step %}
 **Get the clinical drugs of those branded drugs.** Pass the codes from the previous step with `in`:
 
-```bash
-curl -X POST "https://tx.health-samurai.io/fhir/ValueSet/\$expand" \
-  -H "Content-Type: application/fhir+json" \
-  -d '{
+```http
+POST https://tx.health-samurai.io/fhir/ValueSet/$expand
+Content-Type: application/fhir+json
+
+{
   "resourceType": "Parameters",
   "parameter": [
     {
@@ -283,7 +287,7 @@ curl -X POST "https://tx.health-samurai.io/fhir/ValueSet/\$expand" \
     },
     { "name": "activeOnly", "valueBoolean": true }
   ]
-}'
+}
 ```
 
 ```json
@@ -419,12 +423,12 @@ RxNorm defines no subsumption, so the hierarchy filters such as `is-a` and `desc
 
 `http://www.nlm.nih.gov/research/umls/rxnorm/vs` is the value set of all RxNorm codes. To choose a version, add `|<version>` to the URL in `$expand`, or pass `valueSetVersion` in `$validate-code`:
 
-```bash
-curl -G "https://tx.health-samurai.io/fhir/ValueSet/\$validate-code" \
-  --data-urlencode "url=http://www.nlm.nih.gov/research/umls/rxnorm/vs" \
-  --data-urlencode "valueSetVersion=12072026" \
-  --data-urlencode "system=http://www.nlm.nih.gov/research/umls/rxnorm" \
-  --data-urlencode "code=310965"
+```http
+GET https://tx.health-samurai.io/fhir/ValueSet/$validate-code
+    ?url=http://www.nlm.nih.gov/research/umls/rxnorm/vs
+    &valueSetVersion=12072026
+    &system=http://www.nlm.nih.gov/research/umls/rxnorm
+    &code=310965
 ```
 
 ## See also
